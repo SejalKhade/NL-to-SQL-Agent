@@ -119,6 +119,28 @@ pytest tests/ -v
 
 The guardrail tests run against an in-memory DuckDB fixture and need no API key.
 
+## Accuracy benchmark
+
+A separate end-to-end benchmark (`tests/benchmark_accuracy.py`) runs 40 natural-language questions through the full agent pipeline and compares each result-set against a gold SQL executed on the same database.
+
+```bash
+python -m tests.benchmark_accuracy           # run all 40
+python -m tests.benchmark_accuracy --verbose # print generated SQL for every case
+python -m tests.benchmark_accuracy --fail-only # failures only
+python -m tests.benchmark_accuracy --tier hard # one tier at a time
+```
+
+Questions are split across four tiers:
+
+| Tier | Count | Examples |
+|---|---|---|
+| Simple | 10 | row counts, single-table aggregations |
+| Medium | 15 | multi-table joins, grouping, date filters |
+| Hard | 10 | three-way joins, profit margins, windowed queries |
+| Edge | 5 | DISTINCT across joins, CASE/WHEN in aggregations, boolean grouping |
+
+Each case is compared result-set-first (not SQL-first): the agent passes if its output matches the gold answer within a 2% numeric tolerance, regardless of the exact SQL it generated. This catches correct-but-differently-written queries that string comparison would wrongly fail.
+
 ## Project layout
 
 ```
@@ -135,6 +157,7 @@ scripts/
   ingest_training_data.py     populates the vector store
 tests/
   test_guardrails.py      unit tests for the guardrail layer
+  benchmark_accuracy.py   40-question end-to-end accuracy benchmark (4 tiers)
 app.py                     Streamlit UI
 ```
 
