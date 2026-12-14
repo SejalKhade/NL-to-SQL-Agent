@@ -3,8 +3,15 @@ from __future__ import annotations
 
 import os
 
-import duckdb
 import streamlit as st
+
+# Inject Streamlit secrets into os.environ so config.py can read them
+# whether the app runs locally (via .env) or on Streamlit Cloud (via Secrets).
+for _k, _v in st.secrets.items():
+    if isinstance(_v, str):
+        os.environ.setdefault(_k, _v)
+
+import duckdb
 
 from agent import config, executor, train_examples, vectorstore
 
