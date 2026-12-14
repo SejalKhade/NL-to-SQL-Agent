@@ -1,12 +1,53 @@
 """Streamlit UI for the NL-to-SQL analytics agent."""
 from __future__ import annotations
 
+import os
+
 import duckdb
 import streamlit as st
 
 from agent import config, executor, train_examples, vectorstore
 
 st.set_page_config(page_title="NL-to-SQL Analytics Agent", page_icon="📊", layout="wide")
+
+
+@st.cache_resource(show_spinner=False)
+def _ensure_setup() -> list[str]:
+    """Generate the DuckDB dataset and populate the RAG store on first startup.
+
+    Runs once per process (cached by st.cache_resource). Returns a list of
+    setup messages shown in the sidebar so the user knows what happened.
+    """
+    messages: list[str] = []
+
+    # ── 1. DuckDB ──────────────────────────────────────────────────────────
+    if not os.path.exists(config.DUCKDB_PATH):
+        messages.append("Generating dataset (first run — takes ~20 s)…")
+        os.makedirs(os.path.dirname(config.DUCKDB_PATH) or ".", exist_ok=True)
+        # Import here to avoid loading numpy/faker until needed.
+        import importlib.util, pathlib
+        data_script = pathlib.Path(__file__).parent / "data" / "generate_data.py"
+        spec = importlib.util.spec_from_file_location("generate_data", data_script)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.main()
+        messages.append("Dataset ready (790 K rows across 4 tables).")
+
+    # ── 2. ChromaDB / RAG store ────────────────────────────────────────────
+    if vectorstore.collection_count() == 0:
+        messages.append("Ingesting schema DDL, docs, and examples into RAG store…")
+        for ddl in train_examples.DDL_STATEMENTS:
+            vectorstore.add_ddl(ddl)
+        for doc in train_examples.DOCUMENTATION:
+            vectorstore.add_documentation(doc)
+        for question, sql in train_examples.EXAMPLES:
+            vectorstore.add_question_sql(question, sql)
+        messages.append(f"RAG store ready ({vectorstore.collection_count()} documents).")
+
+    return messages
+
+
+_setup_messages = _ensure_setup()
 
 
 @st.cache_data(show_spinner=False)
@@ -39,6 +80,10 @@ st.caption(
 )
 
 with st.sidebar:
+    if _setup_messages:
+        for msg in _setup_messages:
+            st.info(msg)
+
     st.header("Dataset")
     try:
         counts = _row_counts()
