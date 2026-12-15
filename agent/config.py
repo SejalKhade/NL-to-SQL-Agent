@@ -10,7 +10,7 @@ load_dotenv()
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5")
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022")
 
 DUCKDB_PATH = os.environ.get("DUCKDB_PATH", os.path.join(BASE_DIR, "data", "analytics.duckdb"))
 CHROMA_DIR = os.environ.get("CHROMA_DIR", os.path.join(BASE_DIR, "data", "chroma_store"))

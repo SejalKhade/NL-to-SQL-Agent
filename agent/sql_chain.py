@@ -37,7 +37,6 @@ def _get_llm() -> ChatAnthropic:
         _llm = ChatAnthropic(
             model=config.CLAUDE_MODEL,
             api_key=config.ANTHROPIC_API_KEY,
-            temperature=0,
             max_tokens=1024,
         )
     return _llm
