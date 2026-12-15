@@ -1,12 +1,14 @@
 # NL-to-SQL Analytics Agent
 
-**Live demo:** [nl-to-sql-agent-auq9ip5wjmdpquzdoglneu.streamlit.app](https://nl-to-sql-agent-auq9ip5wjmdpquzdoglneu.streamlit.app/)
+**Live demo:** [nl-to-sql-agent-auq9ip5wjmdpquzdoglneu.streamlit.app](https://nl-to-sql-agent-auq9ip5wjmdpquzdoglneu.streamlit.app/) &nbsp;·&nbsp; **Accuracy: 87.5% (35/40 benchmark questions)**
 
 An AI-powered analytics tool that lets non-technical users query a database in
 plain English. Questions are answered by retrieving relevant schema context
 (RAG), generating DuckDB SQL with an LLM, running the query through an
 automated validation layer that blocks unsafe or invalid SQL before it ever
 touches the database, and returning results in an interactive UI.
+
+**Stack:** Python · LangChain · Anthropic Claude · ChromaDB · DuckDB · Streamlit
 
 ## Overview
 
