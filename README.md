@@ -1,5 +1,7 @@
 # NL-to-SQL Analytics Agent
 
+**Live demo:** [nl-to-sql-agent-auq9ip5wjmdpquzdoglneu.streamlit.app](https://nl-to-sql-agent-auq9ip5wjmdpquzdoglneu.streamlit.app/)
+
 An AI-powered analytics tool that lets non-technical users query a database in
 plain English. Questions are answered by retrieving relevant schema context
 (RAG), generating DuckDB SQL with an LLM, running the query through an
@@ -121,7 +123,7 @@ The guardrail tests run against an in-memory DuckDB fixture and need no API key.
 
 ## Accuracy benchmark
 
-A separate end-to-end benchmark (`tests/benchmark_accuracy.py`) runs 40 natural-language questions through the full agent pipeline and compares each result-set against a gold SQL executed on the same database.
+A separate end-to-end benchmark (`tests/benchmark_accuracy.py`) runs 40 natural-language questions through the full agent pipeline and compares each result-set against a gold SQL executed on the same database. **Result: 35/40 correct (87.5%).**
 
 ```bash
 python -m tests.benchmark_accuracy           # run all 40
